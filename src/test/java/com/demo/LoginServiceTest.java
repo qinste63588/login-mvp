@@ -23,7 +23,10 @@ class LoginServiceTest {
     @Test
     @DisplayName("TC-002 错误密码登录")
     void rejectsWrongPassword() {
-        assertNull(loginService.login("admin", "wrongpass"));
+        assertAll(
+                () -> assertNull(loginService.login("admin", "wrongpass")),
+                () -> assertNull(loginService.login("admin", "Password123"))
+        );
     }
 
     @Test
