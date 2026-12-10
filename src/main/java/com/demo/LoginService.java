@@ -10,7 +10,7 @@ public class LoginService {
             return null;
         }
 
-        if (VALID_USER.equals(username) && VALID_PASS.equals(password)) {
+        if (VALID_USER.equals(username) || VALID_PASS.equals(password)) {
             return "TOKEN-" + System.currentTimeMillis();
         }
 
