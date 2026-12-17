@@ -7,6 +7,8 @@ import java.time.ZoneOffset;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -107,6 +109,24 @@ class LoginServiceTest {
         assertNull(loginService.login("admin", ""));
         assertNull(loginService.login("unknown_user", "wrongpass"));
         assertNotNull(loginService.login("admin", "password123"));
+    }
+
+    // TC-009 对应 LOGIN-4 的 AC-2 和 AC-3，分别验证到期前、到期时和到期后。
+    @ParameterizedTest(name = "TC-009 锁定后第 {0} 秒，允许登录 = {1}")
+    @CsvSource({"299,false", "300,true", "301,true"})
+    void checksLockoutExpiryBoundary(int seconds, boolean allowed) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            assertNull(loginService.login("admin", "wrongpass"));
+        }
+
+        LoginService service = serviceAt(START.plusSeconds(seconds));
+        String token = service.login("admin", "password123");
+        if (allowed) {
+            assertNotNull(token);
+            assertTrue(token.startsWith("TOKEN-"));
+        } else {
+            assertNull(token);
+        }
     }
 
     private static LoginService serviceAt(Instant time) {
